@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>插件使用说明 · VTS 插件控制中心</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#0b0d13;color:#c8d3e8;font:16px/1.85 "Microsoft YaHei",sans-serif}
+body{margin:auto;padding:44px 5vw 35vh;max-width:1220px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:6vw}
+nav{position:sticky;top:28px;align-self:start;display:grid;max-height:90vh;overflow:auto}
+nav strong,small{color:#83f7d4;font-size:14px;letter-spacing:.06em}
+a{color:#b9ceff;text-underline-offset:4px}
+nav a{padding:7px 4px;text-decoration:none;border-bottom:1px solid #262e42}
+a:hover{color:white;text-decoration:underline}
+a:focus-visible{outline:2px solid #83f7d4;outline-offset:-2px}
+h1,h2,h3,b,strong{color:#f3f6ff}
+h1,h2{line-height:1.35;margin:0 0 16px}
+h1{font-size:clamp(27px,4vw,40px)}
+h2{font-size:24px}
+h3{font-size:17px;margin:20px 0 4px}
+p{margin:6px 0 12px}
+ol{padding-left:1.6em;margin:10px 0}
+li{padding:3px 0 3px 4px}
+li::marker,section:target h2{color:#83f7d4}
+section{scroll-margin-top:24px;border-top:1px solid #30394e;padding-top:28px;margin-top:36px}
+aside{background:#151e2d;border-left:3px solid #83f7d4;padding:12px 16px;margin:18px 0}
+code{color:#9df4dc;overflow-wrap:anywhere;user-select:all}
+@media(max-width:760px){body{display:flex;flex-direction:column;padding-top:20px}nav{position:static;display:flex;flex-wrap:wrap;gap:0 12px;max-height:none}nav strong{width:100%}nav a{font-size:14px}}
+</style>
+</head>
+<body>
+<nav aria-label="说明目录">
+<strong>VTS 插件控制中心</strong>
+<a href="#start">快速开始</a>
+<a href="#bottom-crawl">底部爬行</a>
+<a href="#screen-roam">全图漫游</a>
+<a href="#head-tree">头颅圣诞树</a>
+<a href="#stream-timer">直播计时器</a>
+<a href="#install">安装 ZIP 插件</a>
+<a href="#help">常见问题</a>
+</nav>
+<main id="start">
+<h1>插件使用说明</h1>
+<p>想让角色沿屏幕底部走动，选<a href="#bottom-crawl">底部爬行</a>。想让它爬墙或上下漂浮，选<a href="#screen-roam">全图漫游</a>。想让头像随网页操作实时变化，选<a href="#head-tree">头颅圣诞树</a>。</p>
+<aside>先解压控制中心，双击 <b>启动插件中心.bat</b>。使用过程中保持控制页打开。说明在新标签页中显示，切回原标签页就能继续操作。</aside>
+<h3 id="api">哪些功能要连接 VTS？</h3>
+<p>底部爬行、全图漫游和圣诞树的 GIF、静态图发送需要连接。圣诞树实时网页道具、计时器和安装 ZIP 可以跳过下面两步。</p>
+<ol><li>打开 VTube Studio 设置，开启“允许插件 API 访问”。确认端口，默认是 <b>8001</b>。</li>
+<li>在控制中心顶部填写地址 <b>localhost</b> 和相同端口，点击“连接 VTS”。首次连接时在 VTS 里允许授权，首次发送自定义图片时再允许 <code>LoadCustomImagesAsItems</code>。</li></ol>
+<p>切换工作台后，已启动的插件会继续运行。想单独结束一个插件，点其工作台的“停止并重置”。想同时停止所有插件，点顶部“全部急停”。</p>
+<section id="bottom-crawl">
+<h2>底部爬行</h2>
+<p>让一个 GIF 角色沿屏幕底边走动，到达两端时自动转身。</p>
+<ol><li><a href="#api">连接 VTS</a>，进入“底部爬行”，点击上传框或拖入 GIF。</li>
+<li>查看原图预览，角色脸朝左就选“朝左”，脸朝右就选“朝右”。</li>
+<li>点击“加载并开始巡逻”。先调底部高度 Y，再设置左右边界。让左端小于右端，并留出角色转身的空间。</li></ol>
+<aside>角色走得慢就调<b>移动速度</b>，脚步太快就调<b>GIF 动作帧率</b>，设为 0 可恢复原速。移动刷新帧率影响位置更新的流畅度。</aside>
+<p>用“道具大小”调整比例。角色被模型挡住时，可将图层顺序调到正数。调好后点击“导出配置”保存参数，下次导入配置后还要重新选择 GIF。</p>
+</section>
+<section id="screen-roam">
+<h2>全图漫游</h2>
+<p>让 GIF 在指定高度左右移动，或沿一条竖线上下移动。</p>
+<ol><li><a href="#api">连接 VTS</a>，进入“全图漫游”，上传 GIF 并设置原图朝向。</li>
+<li>选择水平或垂直往返。在 16∶9 舞台上点击或拖动轨道。水平模式调高度 Y，垂直模式调左右位置 X。</li>
+<li>调整两端边界、速度、大小和翻转方式，点击“加载并开始漫游”。观察两次折返，确认角色没有跑出画面。</li></ol>
+<h3>三种常用效果</h3>
+<p><b>横向巡逻</b>　选顶部、居中或底部横移，开启自动翻转。</p>
+<p><b>悬浮挂件</b>　选“左侧升降”和“固定原图”，让挂件上下漂浮时始终朝同一方向。</p>
+<p><b>贴墙爬行</b>　选“右侧贴壁爬”。要改到左墙，将轨道拖到左侧，再把基础旋转设为 −90°。</p>
+<p>可像底部爬行一样导出和导入配置。两个插件同时运行时，建议设置不同轨道和图层。</p>
+</section>
+<section id="head-tree">
+<h2>头颅圣诞树</h2>
+<p>把皮套头像做成透明挂件。直播时想随时换头像、换色或触发动作，使用实时网页道具。</p>
+<h3>第一步　制作透明头像</h3>
+<ol><li>拖入 PNG、WebP 或 JPG。移动圆框，拖动两侧圆点或调整大小滑块，将脸、头发和饰品框在圈内。</li>
+<li>棋盘格表示透明。用“取色去背”点选背景，调整容差。边缘用“擦除”修整，误删的头发用“还原笔”补回。</li>
+<li>检查小头像，点击“确认并上传到树上”。刷新控制页前可点击“保存透明头像”，下次直接使用。</li></ol>
+<h3>第二步　让 VTS 跟随网页</h3>
+<ol><li>点击“开启实时同步”，再点“复制网址”。</li>
+<li>在 VTS 添加 Web Item（网页道具），粘贴下方网址。开启透明背景，建议尺寸 900 × 1000。<br><code>http://127.0.0.1:8765/tree</code></li>
+<li>看到“同步中”后，点击“波动”检查效果。可以调节旋转速度和头像数量，或换色、摇晃、散开、聚拢、暂停。换图或重新裁剪后要再次确认。</li></ol>
+<aside>可把网页道具保存到 VTS 道具场景。下次先启动控制中心再加载场景。停止同步后网页会变透明，保留道具即可复用。</aside>
+<h3>其他输出方式</h3>
+<p><b>循环 GIF 或静态图</b>　先<a href="#api">连接 VTS</a>，再点击对应发送按钮。更改造型后要移除旧道具并重新发送。</p>
+<p><b>离线网页</b>　导出 HTML 后拖入 VTS，开启透明背景和交互。点击可散开或聚拢，空格控制暂停，数字 1、2、3 对应换色、摇晃和波动。离线网页独立运行，不跟随控制页。</p>
+</section>
+<section id="stream-timer">
+<h2>直播计时器</h2>
+<p>这是附带的可选示例插件。先按<a href="#install">安装步骤</a>导入 <b>直播计时器.zip</b>，无需连接 VTS。</p>
+<ol><li>进入“直播计时器”，点击“开始计时”。显示格式为时、分、秒。</li><li>切换到其他插件后仍会计时。中途休息点“暂停”，回来点“继续”。</li><li>“重置”和“全部急停”会清零。刷新或关闭控制页也会丢失本次时长。</li></ol>
+<p>计时结果显示在控制中心内，不会自动叠加到 VTS 画面。</p>
+</section>
+<section id="install">
+<h2>安装 ZIP 插件</h2>
+<ol><li>用“启动插件中心.bat”打开大厅，点击“安装 ZIP 插件”或拖入单个插件 ZIP。保留压缩包原样。</li>
+<li>核对名称、版本和权限。插件能访问共享连接与设置，请仅安装可信来源的包。</li>
+<li>确认安装，等大厅出现新卡片，再点“进入控制台”。后续打开中心会自动加载。其他第三方插件的具体操作请参阅作者提供的说明。</li></ol>
+<p>每个 ZIP 需要一个 <code>plugin.json</code> 和入口脚本，放在根目录或同一个顶层文件夹中。压缩包最大 32 MB，解压后最大 64 MB。同 ID 的目录不会被覆盖。请勿选择整个控制中心的压缩包。</p>
+</section>
+<section id="help">
+<h2>常见问题</h2>
+<h3>GIF 只在原地动怎么办？</h3>
+<p>先检查移动速度、两端距离和 VTS 连接状态。若刚在 VTS 里手动移除了道具，回工作台重新点击加载。仍无位移时，查看底部“全局运行日志”中该插件的报错。</p>
+<h3>发送图片提示 Error 9？</h3>
+<p>关闭 VTS 的 API 设置窗口，重新发送，并在 VTS 中允许自定义图片权限。圣诞树实时模式可直接使用网页道具。</p>
+<h3>网页道具空白或安装服务未连接？</h3>
+<p>确认用启动脚本打开了当前目录，且本机 8765 端口没有被其他程序占用。圣诞树还需确认头像并开启同步。若先打开了 VTS 场景，请在服务就绪后刷新网页道具。连接数也包含打开同一网址的浏览器和 OBS。</p>
+<a href="#start">回到快速开始 ↑</a>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VTS 插件控制中心 · Plugin Control Center</title>
+  <link rel="stylesheet" href="css/hub.css" />
+  <link rel="stylesheet" href="plugins/bottom-crawl/style.css" />
+  <link rel="stylesheet" href="plugins/screen-roam/style.css" />
+  <link rel="stylesheet" href="plugins/head-tree/style.css" />
+</head>
+<body>
+  <div class="hub-layout">
+    <!-- 左侧固定导航栏 -->
+    <aside class="hub-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-badge">HUB</div>
+        <div class="brand-text">
+          <h1>VTS 插件控制中心</h1>
+          <p>Control Center v1.1</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="主导航">
+        <button id="navDashboard" type="button" class="nav-item active">
+          <span class="nav-icon">◈</span>
+          <span class="nav-label">插件总览大厅</span>
+          <span id="navTotalCount" class="nav-count">0</span>
+        </button>
+
+        <div class="sidebar-section-title">已归档插件</div>
+        <div id="sidebarPluginList" class="sidebar-plugin-list"></div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="footer-badge">VTubeStudioPublicAPI v1.0</div>
+        <p>便携零依赖 · 多插件共享单连接</p>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区容器 -->
+    <div class="hub-workspace">
+      <!-- 顶部全局状态栏 -->
+      <header class="hub-topbar">
+        <div id="topbarNavContext" class="topbar-context">
+          <div id="topbarDashboardTitle" class="topbar-title">插件总览大厅</div>
+          <div id="topbarWorkbenchCrumb" class="topbar-crumb hidden">
+            <button id="btnBackDashboard" type="button" class="btn btn-ghost btn-sm">← 返回大厅</button>
+            <span class="crumb-sep">/</span>
+            <span id="topbarPluginIcon" class="crumb-icon">🧩</span>
+            <strong id="topbarPluginName">插件工作台</strong>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="input-group">
+            <label for="vtsHost">地址</label>
+            <input id="vtsHost" type="text" value="localhost" placeholder="localhost" />
+          </div>
+          <div class="input-group input-port">
+            <label for="vtsPort">端口</label>
+            <input id="vtsPort" type="number" value="8001" min="1" max="65535" />
+          </div>
+
+          <div id="permBadge" class="perm-badge" title="尚未同步权限">
+            已授权限: <strong id="permCountText">0</strong>
+          </div>
+
+          <div id="connBadge" class="status-badge status-disconnected" title="VTS 连接状态">
+            <span class="dot"></span>
+            <span id="connText">未连接</span>
+          </div>
+
+          <button id="btnConnect" type="button" class="btn btn-primary">连接 VTS</button>
+          <button id="btnStopAll" type="button" class="btn btn-danger" disabled title="停止所有正在运行的插件并清理场景道具">
+            ⏹ 全部急停
+          </button>
+        </div>
+      </header>
+
+      <!-- 主工作区 -->
+      <main class="hub-main">
+        <!-- 视图 A：插件总览大厅 -->
+        <section id="viewDashboard" class="view-dashboard">
+          <!-- KPI 统计卡 -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">已归档插件</span>
+              <strong id="kpiTotalPlugins" class="kpi-value">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">运行中插件</span>
+              <strong id="kpiRunningPlugins" class="kpi-value kpi-success">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">VTS 连接状态</span>
+              <strong id="kpiConnState" class="kpi-value kpi-muted">未连接</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">已授 API 权限</span>
+              <strong id="kpiPermCount" class="kpi-value">0</strong>
+            </div>
+          </div>
+
+          <!-- 检索与分类筛选 -->
+          <div class="filter-bar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input id="searchPluginInput" type="search" aria-label="搜索插件" placeholder="搜索插件名称、功能或分类…" />
+            </div>
+            <div id="categoryTabs" class="category-tabs"></div>
+            <a class="btn btn-ghost guide-link" href="guide.html" target="_blank" rel="noopener">插件使用说明 ↗</a>
+            <button type="button" class="btn btn-primary" id="chooseZip">＋ 安装 ZIP 插件</button>
+            <input type="file" id="pluginZip" accept=".zip,application/zip" aria-label="选择 ZIP 插件包" hidden>
+          </div>
+          <p id="installStatus" role="status"></p>
+          <dialog id="installDialog" aria-labelledby="installTitle" aria-describedby="installWarning">
+            <h2 id="installTitle">安装插件</h2>
+            <p id="packageName"></p>
+            <p id="packagePerms"></p>
+            <p id="installWarning">插件脚本会在控制中心内运行，可访问共享的 VTS 连接和本地设置。请仅安装来源可信的插件。</p>
+            <form method="dialog">
+              <button class="btn btn-ghost" value="cancel" autofocus>取消</button>
+              <button class="btn btn-primary" value="install">确认安装</button>
+            </form>
+          </dialog>
+
+          <!-- 插件归档卡片网格 -->
+          <div id="pluginCardsGrid" class="plugin-grid"></div>
+
+          <section id="zipDrop" class="guide-card">
+            <h3>拖入 ZIP 插件包</h3>
+            <p>用「启动插件中心.bat」打开，拖入一个含 plugin.json 的 ZIP，或点击上方「安装 ZIP 插件」。确认后自动解压并加入大厅。</p>
+          </section>
+        </section>
+
+        <!-- 视图 B：单插件专属工作台 -->
+        <section id="viewWorkbench" class="view-workbench hidden">
+          <div class="workbench-header card">
+            <div class="wb-meta">
+              <div id="wbIcon" class="wb-icon">🧩</div>
+              <div class="wb-info">
+                <div class="wb-title-row">
+                  <h2 id="wbName">插件名称</h2>
+                  <span id="wbVersion" class="hint-tag">v1.0.0</span>
+                  <span id="wbStatePill" class="state-pill">空闲</span>
+                </div>
+                <p id="wbDesc" class="wb-desc">插件描述</p>
+              </div>
+            </div>
+            <div class="wb-actions">
+              <a class="btn btn-ghost btn-sm guide-link" id="wbGuide" href="guide.html" target="_blank" rel="noopener">使用说明 ↗</a>
+              <button id="btnWbExport" type="button" class="btn btn-ghost btn-sm">导出配置</button>
+              <button id="btnWbImport" type="button" class="btn btn-ghost btn-sm">导入配置</button>
+              <input id="wbImportFile" type="file" accept=".json,application/json" hidden />
+              <button id="btnWbStop" type="button" class="btn btn-danger btn-sm">停止并重置</button>
+            </div>
+          </div>
+
+          <div id="pluginMountRoot" class="plugin-mount-root"></div>
+        </section>
+      </main>
+
+      <!-- 底部可折叠全局日志抽屉 -->
+      <section id="logDrawer" class="hub-log-drawer">
+        <div class="log-drawer-header">
+          <div class="log-title-group">
+            <h3>全局运行日志</h3>
+            <div id="logFilterTabs" class="log-filter-tabs"></div>
+          </div>
+          <div class="log-header-actions">
+            <button id="btnClearLog" type="button" class="btn btn-ghost btn-sm">清空日志</button>
+            <button id="btnToggleLog" type="button" class="btn btn-ghost btn-sm">折叠</button>
+          </div>
+        </div>
+        <div id="hubLogBox" class="hub-log-box" aria-live="polite"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- 按顺序加载核心底座与所有已归档插件（兼容 file:// 双击运行） -->
+  <script defer src="core/vts-client.js?v=3"></script>
+  <script defer src="core/plugin-hub.js?v=2"></script>
+  <script defer src="plugins/bottom-crawl/index.js?v=2"></script>
+  <script defer src="plugins/screen-roam/index.js?v=2"></script>
+  <script defer src="plugins/head-tree/crop.js"></script>
+  <script defer src="plugins/head-tree/tree.js"></script>
+  <script defer src="plugins/head-tree/gif.js"></script>
+  <script defer src="plugins/head-tree/live.js"></script>
+  <script defer src="plugins/head-tree/index.js?v=3"></script>
+  <script defer src="core/hub-app.js?v=2"></script>
+  <script defer src="core/installed.js"></script>
+  <script defer src="core/installer.js"></script>
+</body>
+</html>

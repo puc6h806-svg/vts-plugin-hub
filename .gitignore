@@ -1,0 +1,8 @@
+/DarkChibi_Expressive/
+/VTS插件控制中心.zip
+.env*
+*.exe
+*.log
+*.pdb
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,54 @@
+{
+  "name": "vts-plugin-control-center",
+  "displayName": "VTS 插件控制中心",
+  "version": "1.1.0",
+  "vtsApiVersion": "1.0",
+  "entry": "index.html",
+  "archivedPlugins": [
+    {
+      "id": "bottom-crawl",
+      "name": "底部爬行",
+      "version": "1.1.0",
+      "category": "场景道具",
+      "icon": "🐌",
+      "description": "上传自定义 GIF 角色在屏幕底部往返爬行，到达最左/最右端自动水平翻转转向，支持独立调节移动帧率与动作帧率。",
+      "requiredPermissions": [
+        "LoadCustomImagesAsItems"
+      ],
+      "scripts": [
+        "plugins/bottom-crawl/index.js"
+      ],
+      "styles": [
+        "plugins/bottom-crawl/style.css"
+      ]
+    },
+    {
+      "id": "screen-roam",
+      "name": "全图漫游",
+      "version": "1.0.0",
+      "category": "场景道具",
+      "icon": "🧭",
+      "description": "上传自定义 GIF 在全屏任意位置进行水平或垂直直线往返运动，内置 2D 可视化交互舞台、方位预设与旋转转向控制。",
+      "requiredPermissions": [
+        "LoadCustomImagesAsItems"
+      ],
+      "scripts": [
+        "plugins/screen-roam/index.js"
+      ],
+      "styles": [
+        "plugins/screen-roam/style.css"
+      ]
+    },
+    {
+      "id": "head-tree",
+      "name": "头颅圣诞树",
+      "version": "1.2.0",
+      "category": "场景道具",
+      "icon": "🎄",
+      "description": "用皮套头像组成透明圣诞树，通过 Web Item 实时同步到 VTS，也可发送 GIF 或静态图。",
+      "requiredPermissions": ["LoadCustomImagesAsItems"],
+      "scripts": ["plugins/head-tree/crop.js", "plugins/head-tree/tree.js", "plugins/head-tree/gif.js", "plugins/head-tree/live.js", "plugins/head-tree/index.js"],
+      "styles": ["plugins/head-tree/style.css"]
+    }
+  ]
+}
